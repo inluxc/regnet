@@ -1,0 +1,21 @@
+{
+  "chainType": "eth",
+  "dataDir": "~/.crypto-regnet/data/eth",
+  "rpcPort": 8545,
+  "autoAssignPort": true,
+  "chainId": 1337,
+  "gasLimit": 8000000,
+  "wsPort": 8546,
+  "initialAccounts": [
+    {
+      "address": "0x0000000000000000000000000000000000000000",
+      "balance": "1000000000000000000000"
+    }
+  ],
+  "docker": {
+    "image": "ethereum/client-go",
+    "tag": "latest",
+    "containerName": "regnet-eth",
+    "network": "bridge"
+  }
+}

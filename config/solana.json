@@ -1,0 +1,20 @@
+{
+  "chainType": "solana",
+  "dataDir": "~/.crypto-regnet/data/solana",
+  "rpcPort": 8899,
+  "autoAssignPort": true,
+  "wsPort": 8900,
+  "slotsPerEpoch": 32,
+  "initialAccounts": [
+    {
+      "pubkey": "11111111111111111111111111111111",
+      "lamports": 500000000000
+    }
+  ],
+  "docker": {
+    "image": "solanalabs/solana",
+    "tag": "stable",
+    "containerName": "regnet-solana",
+    "network": "bridge"
+  }
+}

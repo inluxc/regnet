@@ -1,0 +1,28 @@
+{
+  "chainType": "cosmos",
+  "dataDir": "~/.crypto-regnet/data/cosmos",
+  "rpcPort": 26657,
+  "autoAssignPort": true,
+  "chainId": "regnet-1",
+  "grpcPort": 9090,
+  "apiPort": 1317,
+  "validators": [
+    {
+      "name": "validator",
+      "stake": "1000000000stake",
+      "moniker": "regnet-node"
+    }
+  ],
+  "genesisAccounts": [
+    {
+      "address": "cosmos1...",
+      "coins": "100000000000stake"
+    }
+  ],
+  "docker": {
+    "image": "tendermint/gaia",
+    "tag": "latest",
+    "containerName": "regnet-cosmos",
+    "network": "bridge"
+  }
+}

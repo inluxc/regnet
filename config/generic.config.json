@@ -1,0 +1,41 @@
+{
+  "$schema": "./schema/config.schema.json",
+  "version": "1.0.0",
+  "dataDir": "~/.crypto-regnet/data",
+  "logsDir": "~/.crypto-regnet/logs",
+  "configDir": "~/.crypto-regnet/config",
+  "defaultProfile": "default",
+  "settings": {
+    "autoStart": false,
+    "autoRestart": false,
+    "logLevel": "info",
+    "logRotation": {
+      "enabled": true,
+      "maxSize": "100MB",
+      "maxFiles": 10
+    },
+    "healthCheck": {
+      "enabled": true,
+      "intervalSeconds": 30
+    },
+    "startup": {
+      "timeoutSeconds": 120,
+      "retries": 3
+    }
+  },
+  "portRanges": {
+    "btc": {
+      "rpcStart": 18443,
+      "p2pStart": 18444
+    },
+    "eth": {
+      "rpcStart": 8545,
+      "wsStart": 8546
+    },
+    "cosmos": {
+      "rpcStart": 26657,
+      "grpcStart": 9090,
+      "apiStart": 1317
+    }
+  }
+}

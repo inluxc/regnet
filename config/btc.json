@@ -1,0 +1,15 @@
+{
+  "chainType": "btc",
+  "dataDir": "~/.crypto-regnet/data/btc",
+  "rpcPort": 18443,
+  "autoAssignPort": true,
+  "blockTime": 10,
+  "initialBalance": 50,
+  "p2pPort": 18444,
+  "docker": {
+    "image": "kylemanna/bitcoind",
+    "tag": "latest",
+    "containerName": "regnet-btc",
+    "network": "bridge"
+  }
+}
