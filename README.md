@@ -2,6 +2,13 @@
 
 A unified command-line tool and library for managing Bitcoin, Ethereum, Cosmos, and Solana blockchain regression test networks (regnets). Simplify your blockchain development workflow with a single interface to control multiple test networks.
 
+## Supported Blockchains
+
+- **Bitcoin** (BTC) - Regtest mode with instant mining
+- **Ethereum** (ETH) - Development mode with Geth
+- **Cosmos** (COSMOS) - Tendermint-based chains with Gaia
+- **Solana** (SOL) - Test validator with configurable epochs ✨ NEW
+
 ## Features
 
 - 🚀 Start, stop, and reset blockchain test networks with simple commands
@@ -29,11 +36,22 @@ A unified command-line tool and library for managing Bitcoin, Ethereum, Cosmos, 
 - [Testing](#testing)
 - [License](#license)
 
-**Quick Links:**
-- 🚀 [Quick Start Guide](QUICKSTART.md) - Get started in 5 minutes
-- 🐳 [Docker Guide](DOCKER.md) - Detailed Docker usage and commands
-- 🌌 [Cosmos Setup](COSMOS_SETUP.md) - Cosmos initialization guide
-- 📝 [Migration Guide](MIGRATION_TO_DOCKER.md) - Migrating from binary-based setup
+## Documentation
+
+### Getting Started
+- 🚀 [Quick Start Guide](docs/QUICKSTART.md) - Get started in 5 minutes
+- ⚙️ [Configuration Guide](docs/CONFIGURATION.md) - Complete configuration reference
+- 📚 [Examples](docs/EXAMPLES.md) - Usage examples and patterns
+
+### Chain-Specific Guides
+- 🌌 [Cosmos Setup](docs/COSMOS_SETUP.md) - Cosmos initialization guide
+- ☀️ [Solana Support](docs/SOLANA_SUPPORT.md) - Solana test validator guide
+
+### Advanced Topics
+- 🐳 [Docker Guide](docs/DOCKER.md) - Detailed Docker usage and commands
+- 📝 [Migration Guide](docs/MIGRATION_TO_DOCKER.md) - Migrating from binary-based setup
+- ⚠️ [Error Handling](docs/ERROR_HANDLING.md) - Error handling and recovery
+- 🔧 [Troubleshooting](docs/TROUBLESHOOTING.md) - Common issues and solutions
 
 ## Prerequisites
 
@@ -77,7 +95,8 @@ docker run hello-world
 The system will automatically pull the required blockchain Docker images when you start a regnet for the first time:
 - **Bitcoin**: `kylemanna/bitcoind` ✅ Ready to use
 - **Ethereum**: `ethereum/client-go` ✅ Ready to use
-- **Cosmos**: `tendermint/gaia` ⚠️ Requires manual initialization (see [COSMOS_SETUP.md](COSMOS_SETUP.md))
+- **Cosmos**: `ghcr.io/cosmos/gaia` ⚠️ Requires manual initialization (see [docs/COSMOS_SETUP.md](docs/COSMOS_SETUP.md))
+- **Solana**: `solanalabs/solana:stable` ✅ Ready to use
 
 ## Installation
 
@@ -148,8 +167,8 @@ regnet start-all
 ```bash
 regnet start <chain>
 ```
-- `<chain>`: Chain type (btc, eth, cosmos)
-- Example: `regnet start eth`
+- `<chain>`: Chain type (btc, eth, cosmos, solana)
+- Example: `regnet start eth` or `regnet start sol`
 
 **Stop a running regnet:**
 ```bash
@@ -207,6 +226,7 @@ Configuration files are located at `~/.crypto-regnet/config/`
 - Bitcoin: `~/.crypto-regnet/config/btc.json`
 - Ethereum: `~/.crypto-regnet/config/eth.json`
 - Cosmos: `~/.crypto-regnet/config/cosmos.json`
+- Solana: `~/.crypto-regnet/config/solana.json`
 
 ### Profile Management
 
@@ -352,6 +372,44 @@ Key options in `cosmos.json`:
 - `validators`: Validator configuration with stake and moniker
 - `genesisAccounts`: Genesis accounts with initial balances
 
+### Solana Configuration
+
+Key options in `solana.json`:
+
+```json
+{
+  "chainType": "solana",
+  "dataDir": "~/.crypto-regnet/data/solana",
+  "rpcPort": 8899,
+  "autoAssignPort": true,
+  "wsPort": 8900,
+  "slotsPerEpoch": 32,
+  "initialAccounts": [
+    {
+      "pubkey": "11111111111111111111111111111111",
+      "lamports": 500000000000
+    }
+  ],
+  "docker": {
+    "image": "solanalabs/solana",
+    "tag": "stable",
+    "containerName": "regnet-solana",
+    "network": "bridge"
+  }
+}
+```
+
+**Important settings:**
+- `docker.image`: Docker image to use (default: solanalabs/solana)
+- `docker.tag`: Image tag/version (default: stable)
+- `docker.containerName`: Custom container name (optional)
+- `dataDir`: Directory for ledger data
+- `rpcPort`: JSON-RPC HTTP port (default: 8899)
+- `wsPort`: WebSocket port (default: 8900)
+- `autoAssignPort`: Automatically find available port if conflict
+- `slotsPerEpoch`: Number of slots per epoch (default: 32, lower for faster testing)
+- `initialAccounts`: Pre-funded accounts with balances in lamports (1 SOL = 1,000,000,000 lamports)
+
 ## Examples
 
 ### Example 1: Quick Bitcoin Testing
@@ -496,7 +554,34 @@ docker ps
 docker exec -it my-custom-eth-node sh
 ```
 
-### Example 8: Managing Docker Resources
+### Example 8: Solana Development
+
+Start Solana test validator for program development:
+
+```bash
+# Start Solana test validator
+regnet start solana
+
+# Check status
+regnet status solana
+
+# Configure Solana CLI
+solana config set --url http://127.0.0.1:8899
+
+# Request airdrop
+solana airdrop 10
+
+# Deploy a program
+solana program deploy /path/to/program.so
+
+# Run Anchor tests (without starting local validator)
+anchor test --skip-local-validator
+
+# Stop when done
+regnet stop solana
+```
+
+### Example 9: Managing Docker Resources
 
 Monitor and manage Docker resources:
 
@@ -516,6 +601,31 @@ docker container prune
 # Remove all regnet containers
 docker ps -a | grep regnet | awk '{print $1}' | xargs docker rm -f
 ```
+
+## Latest Changes
+
+### Version 1.0.0 (December 2024)
+
+**New Features:**
+- ✨ **Solana Support**: Full Solana test validator integration with Docker
+  - Configurable RPC and WebSocket ports
+  - Pre-funded accounts with customizable balances
+  - Adjustable slots per epoch for testing
+  - Compatible with Solana CLI, Anchor, and web3.js
+  - See [docs/SOLANA_SUPPORT.md](docs/SOLANA_SUPPORT.md) for details
+
+**Improvements:**
+- 🐳 Enhanced Docker integration for all chains
+- 📝 Comprehensive documentation updates
+- ⚙️ Improved configuration validation
+- 🔧 Better error handling and diagnostics
+- 🧪 Expanded test coverage
+
+**Documentation:**
+- Added complete Solana configuration guide
+- Updated quick start with Solana examples
+- Enhanced troubleshooting section
+- Added error handling documentation
 
 ## Troubleshooting
 
@@ -628,9 +738,11 @@ If you encounter issues not covered here:
 
 1. Check the logs: `regnet logs <chain> --level error`
 2. Verify your configuration: `regnet config <chain> --view`
-3. Try with default configuration (backup and delete config file)
-4. Check GitHub issues: [github.com/yourusername/crypto-regnet-control/issues](https://github.com/yourusername/crypto-regnet-control/issues)
-5. Open a new issue with:
+3. Review [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for detailed solutions
+4. Check [docs/ERROR_HANDLING.md](docs/ERROR_HANDLING.md) for error recovery
+5. Try with default configuration (backup and delete config file)
+6. Check GitHub issues: [github.com/yourusername/crypto-regnet-control/issues](https://github.com/yourusername/crypto-regnet-control/issues)
+7. Open a new issue with:
    - Error message
    - Output of `regnet status`
    - Relevant logs
